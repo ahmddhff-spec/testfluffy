@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ad Studio Pro V9 - Director's Cut</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;700;900&family=Pacifico&family=Space+Mono:wght@700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        surface: 'var(--color-surface)',
+                        panel: 'var(--color-panel)',
+                        border: 'var(--color-border)',
+                        textmain: 'var(--color-text-main)',
+                        textmuted: 'var(--color-text-muted)',
+                        accent: 'var(--color-accent)',
+                        accenthover: 'var(--color-accent-hover)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root[data-theme="light"] { --color-surface: #f8fafc; --color-panel: #ffffff; --color-border: #e2e8f0; --color-text-main: #0f172a; --color-text-muted: #64748b; --color-accent: #ea580c; --color-accent-hover: #d97706; }
+        :root[data-theme="dark"] { --color-surface: #0f172a; --color-panel: #1e293b; --color-border: #334155; --color-text-main: #f8fafc; --color-text-muted: #94a3b8; --color-accent: #f59e0b; --color-accent-hover: #fbbf24; }
+        :root[data-theme="cyber"] { --color-surface: #000000; --color-panel: #0a0a0a; --color-border: #3fff00; --color-text-main: #3fff00; --color-text-muted: #059669; --color-accent: #ff00ff; --color-accent-hover: #d946ef; }
+
+        body { background-color: var(--color-surface); color: var(--color-text-main); overflow: hidden; transition: background-color 0.3s, color 0.3s; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: var(--color-border); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background-color: var(--color-accent); }
+
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        input[type="text"], select, textarea { background-color: var(--color-surface); color: var(--color-text-main); border: 1px solid var(--color-border); padding: 10px 12px; border-radius: 8px; font-size: 12px; outline: none; transition: all 0.2s; width: 100%; font-weight: 500;}
+        input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+        details > summary { list-style: none; outline: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        
+        .upload-area { border: 2px dashed var(--color-border); transition: all 0.2s ease; cursor: pointer; position: relative; background: var(--color-surface); border-radius: 12px;}
+        .upload-area:hover, .upload-area.dragover { border-color: var(--color-accent); background-color: rgba(245, 158, 11, 0.05); transform: translateY(-2px); }
+        
+        .tab-btn { transition: all 0.3s ease; border-bottom: 2px solid transparent; color: var(--color-text-muted); font-weight: 600; padding: 14px 0; }
+        .tab-btn.active { color: var(--color-accent); border-bottom-color: var(--color-accent); font-weight: 800; }
+        .tab-btn:hover:not(.active) { color: var(--color-text-main); }
+
+        .thumb-grid { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-top: 8px; }
+        .thumb-item { width: 56px; height: 56px; flex-shrink: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--color-border); position: relative; background: #fff; transition: transform 0.2s;}
+        .thumb-item:hover { transform: scale(1.05); border-color: var(--color-accent); }
+        .thumb-item img { width: 100%; height: 100%; object-fit: contain; }
+        .btn-delete { position: absolute; top: 0; right: 0; background: #ef4444; color: white; border: none; width: 18px; height: 18px; font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-bottom-left-radius: 6px; z-index: 10;}
+        .single-clear-btn { position: absolute; top: -6px; right: -6px; background: #ef4444; color: white; width: 22px; height: 22px; border-radius: 50%; font-size: 14px; display: none; align-items: center; justify-content: center; cursor: pointer; z-index: 20; border: 2px solid var(--color-panel);}
+
+        .multi-select-list { max-height: 180px; overflow-y: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 6px; }
+        .multi-select-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+        .multi-select-item:hover { background: rgba(245, 158, 11, 0.1); }
+        .multi-select-item input[type="checkbox"] { margin-top: 2px; cursor: pointer; accent-color: var(--color-accent); width: 14px; height: 14px; }
+        
+        .custom-check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .custom-check-label { display: flex; align-items: center; gap: 8px; cursor: pointer; background: var(--color-surface); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--color-border); transition: all 0.2s; }
+        .custom-check-label:hover { border-color: var(--color-accent); }
+        .custom-check-label input { accent-color: var(--color-accent); width: 14px; height: 14px; cursor: pointer; }
+
+        .btn-loader { border: 3px solid rgba(255,255,255,0.2); border-radius: 50%; border-top: 3px solid #fff; width: 18px; height: 18px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .gallery-card { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--color-border); background: var(--color-panel); cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
+        .gallery-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.3); border-color: var(--color-accent); }
+        .gallery-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; }
+        .gallery-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 40%, transparent 100%); opacity: 0; transition: opacity 0.3s ease; display: flex; align-items: flex-end; padding: 1.5rem; }
+        .gallery-card:hover .gallery-overlay { opacity: 1; }
+
+        .font-card { flex-shrink: 0; width: 100px; height: 64px; border: 1px solid var(--color-border); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; background: var(--color-surface); text-align: center; line-height: 1.1; overflow: hidden; padding: 6px; color: var(--color-text-main); flex-direction: column;}
+        .font-card:hover { border-color: var(--color-accent); background: rgba(245,158,11,0.05); }
+        .font-card.active { border-color: var(--color-accent); background: var(--color-accent); color: white; border-width: 2px; }
+        
+        .font-sans-clean { font-family: 'Outfit', sans-serif; font-weight: 500; font-size: 14px;}
+        .font-serif-elegant { font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic; }
+        .font-sans-bold { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 15px; text-transform: uppercase;}
+        .font-script-casual { font-family: 'Pacifico', cursive; font-size: 13px; }
+        .font-industrial { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 1px;}
+        .font-tech { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: -0.5px;}
+
+        .editor-drop-active { border-color: var(--color-accent) !important; background-color: rgba(245, 158, 11, 0.1) !important; border-style: dashed !important; border-width: 4px !important; }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-full overflow-hidden">
+
+    <!-- HEADER UTAMA -->
+    <header class="h-16 shrink-0 bg-panel border-b border-border z-30 flex items-center justify-between px-6 shadow-sm relative transition-colors">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-extrabold tracking-tight leading-none">Homeliving <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-500">Ad Studio V9</span></h1>
+                <p class="text-[9px] font-bold text-textmuted uppercase tracking-widest mt-0.5">Director's Cut - Pro Layout Engine</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <button onclick="randomizeSettings()" class="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-full border border-border bg-surface hover:border-accent hover:text-accent transition-all text-xs font-bold text-textmuted group shadow-sm">
+                <svg class="w-4 h-4 group-hover:animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                Surprise Me!
+            </button>
+            <div class="flex items-center gap-1 bg-surface border border-border rounded-full p-1 shadow-inner">
+                <button onclick="setTheme('light')" class="p-1.5 rounded-full text-textmuted hover:bg-panel hover:text-accent transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg></button>
+                <button onclick="setTheme('dark')" class="p-1.5 rounded-full text-textmuted hover:bg-panel hover:text-accent transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- AREA KERJA UTAMA -->
+    <div class="flex-1 flex w-full h-full overflow-hidden relative">
+        
+        <!-- ================= SIDEBAR KIRI ================= -->
+        <aside class="w-full md:w-[440px] lg:w-[480px] bg-panel border-r border-border flex flex-col h-full z-20 shrink-0 shadow-[4px_0_24px_rgba(0,0,0,0.05)] relative transition-colors">
+            <div class="px-2 flex border-b border-border bg-panel shrink-0 justify-around">
+                <button id="btnTabHero" class="tab-btn active flex-1 text-center text-sm" onclick="switchTab('hero')">Katalog Banner</button>
+                <button id="btnTabDetail" class="tab-btn inactive flex-1 text-center text-sm" onclick="switchTab('detail')">Detail Kegunaan</button>
+                <button id="btnTabEditor" class="tab-btn inactive flex-1 flex items-center justify-center gap-1.5 text-sm" onclick="switchTab('editor')">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg> AI Editor
+                </button>
+            </div>
+
+            <!-- SCROLLABLE FORM AREA -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-5 pb-8" id="scrollArea">
+                
+                <!-- TAB 1: HERO BANNER -->
+                <div id="tabHeroContent" class="space-y-4 block">
+                    <details class="bg-panel border border-border rounded-xl group shadow-sm" open>
+                        <summary class="p-4 cursor-pointer flex justify-between items-center">
+                            <h3 class="text-[11px] font-extrabold text-textmain uppercase tracking-widest flex items-center gap-2"><svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg> Teks & Layout Estetika</h3>
+                            <svg class="w-5 h-5 text-textmuted group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </summary>
+                        <div class="p-4 pt-0 space-y-4">
+                            
+                            <div class="bg-surface p-3 rounded-lg border border-border">
+                                <label class="block text-[10px] font-extrabold text-textmuted mb-1.5 uppercase tracking-wider">Kepadatan Teks & Elemen</label>
+                                <select id="p_text_density" class="w-full font-bold text-accent">
+                                    <option value="Ultra Minimalist">✨ Ultra Minimalis (Elegan, Hanya Headline, Ruang Kosong Luas)</option>
+                                    <option value="Clean Aesthetic" selected>✅ Clean & Rapi (Headline + Sedikit Badge, Tidak Kaku)</option>
+                                    <option value="Informative">📊 Padat Informasi (Tampilkan semua fitur & ukuran)</option>
+                                </select>
+                            </div>
+
+                            <div class="bg-surface p-3 rounded-lg border border-border">
+                                <label class="block text-[10px] font-extrabold text-textmuted mb-1.5 uppercase tracking-wider">Posisi Layout Teks</label>
+                                <select id="p_text_layout" class="w-full font-bold text-textmain">
+                                    <option value="Smart Auto Placement based on image space">✨ Smart Auto (Biarkan AI Mengatur Estetika)</option>
+                                    <option value="Text cleanly aligned to the LEFT, product on the RIGHT">Teks Kiri, Produk Kanan</option>
+                                    <option value="Text cleanly aligned to the RIGHT, product on the LEFT">Teks Kanan, Produk Kiri</option>
+                                    <option value="Text beautifully centered at the TOP, product at bottom">Teks di Atas (Center), Produk Bawah</option>
+                                </select>
+                            </div>
+
+                            <label class="flex items-center gap-2 cursor-pointer bg-surface border border-accent/30 p-2.5 rounded-lg hover:border-accent w-full justify-center shadow-inner transition-colors">
+                                <input type="checkbox" id="auto_product_data" class="w-4 h-4 accent-accent" checked>
+                                <span class="text-xs font-extrabold text-accent">AI Auto Copywriting (Berdasarkan Visual)</span>
+                            </label>
+
+                            <div class="grid grid-cols-2 gap-3" id="manual_data_fields">
+                                <div><label class="block text-[10px] font-bold text-textmuted mb-1 uppercase">Brand</label><input type="text" id="p_brand" value="COURAGE" disabled></div>
+                                <div><label class="block text-[10px] font-bold text-textmuted mb-1 uppercase">Nama Produk</label><input type="text" id="p_name" value="Wajan Kuali Stainless Steel" disabled></div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-textmuted mb-1.5 uppercase tracking-wider">Pilih Gaya Tipografi (Visual Font)</label>
+                                <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide" id="font_selector_container">
+                                    <div class="font-card active" data-font="Auto Match perfectly with the vibe, clean typography">✨<br><span class="text-[9px] font-normal">Auto AI</span></div>
+                                    <div class="font-card font-sans-clean" data-font="Clean minimalist highly legible sans-serif, lots of whitespace">Clean<br>Sans</div>
+                                    <div class="font-card font-sans-bold" data-font="Bold, thick, modern geometric sans-serif typeface, uppercase">MODERN<br>BOLD</div>
+                                    <div class="font-card font-serif-elegant" data-font="High-end elegant luxury serif typeface, trustworthy, spacious">Classic<br>Elegant</div>
+                                    <div class="font-card font-industrial" data-font="Sturdy, tall, condensed bold sans-serif, impactful">TOUGH<br>TALL</div>
+                                </div>
+                                <input type="hidden" id="p_font" value="Auto Match perfectly with the vibe, clean typography">
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="bg-panel border border-border rounded-xl group shadow-sm" open>
+                        <summary class="p-4 cursor-pointer flex justify-between items-center">
+                            <h3 class="text-[11px] font-extrabold text-textmain uppercase tracking-widest flex items-center gap-2"><svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Foto Dapur & Referensi</h3>
+                            <svg class="w-5 h-5 text-textmuted group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </summary>
+                        <div class="p-4 pt-0">
+                            <div class="mb-4">
+                                <label id="drop_product_multi" class="upload-area p-5 flex flex-col items-center justify-center min-h-[90px]">
+                                    <input type="file" id="img_product_multi" accept="image/*" multiple class="hidden">
+                                    <svg class="w-6 h-6 text-textmuted mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                    <span class="text-[11px] text-textmain font-extrabold text-center">Tarik Foto Panci/Wajan/Sink Ke Sini</span>
+                                    <span class="text-[9px] text-textmuted mt-1 text-center">Disarankan background terpotong (transparan).</span>
+                                </label>
+                                <div id="thumb_container_products" class="thumb-grid hidden"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 mt-2">
+                                <label id="drop_logo" class="upload-area p-3 flex flex-col items-center justify-center h-20">
+                                    <input type="file" id="img_logo" accept="image/*" class="hidden">
+                                    <span id="preview_logo_container" class="text-[10px] text-textmain font-extrabold">+ Upload Logo</span>
+                                    <img id="preview_logo" class="h-full w-full object-contain hidden absolute inset-0 m-auto p-1" src="">
+                                    <button class="single-clear-btn" id="btn_clear_logo" onclick="event.preventDefault(); clearSingleAsset('logo', 'preview_logo', 'preview_logo_container', 'btn_clear_logo')">×</button>
+                                </label>
+                                <label id="drop_ref_multi" class="upload-area p-3 flex flex-col items-center justify-center h-20 border-accent/40 bg-accent/5">
+                                    <input type="file" id="img_ref_multi" accept="image/*" multiple class="hidden">
+                                    <span class="text-[10px] text-accent font-extrabold text-center leading-tight">+ Ref. Layout Grafis <br><span class="text-[8px] font-normal text-textmuted mt-1 block">(AI akan meniru tata letaknya)</span></span>
+                                </label>
+                            </div>
+                            <div id="thumb_container_refs" class="thumb-grid hidden mt-2"></div>
+                            
+                            <!-- ADVANCED REFERENCE LOCK -->
+                            <div class="mt-3 bg-red-500/10 border border-red-500/30 rounded-lg p-3">
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" id="ctrl_exact_layout" checked class="accent-red-500 w-4 h-4 cursor-pointer">
+                                    <span class="text-[11px] text-red-500 font-extrabold uppercase">TIRU DESAIN REFERENSI 100%</span>
+                                </label>
+                                <p class="text-[9px] text-red-400/80 mt-1 leading-tight">Mewajibkan AI meniru persis gaya desain, tata letak teks, dan background dari gambar referensi (namun menggunakan foto produk asli Anda).</p>
+                            </div>
+
+                        </div>
+                    </details>
+
+                    <details class="bg-panel border border-border rounded-xl group shadow-sm">
+                        <summary class="p-4 cursor-pointer flex justify-between items-center">
+                            <h3 class="text-[11px] font-extrabold text-textmain uppercase tracking-widest flex items-center gap-2"><svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7-7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg> Custom Badges & Overlay</h3>
+                            <svg class="w-5 h-5 text-textmuted group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </summary>
+                        <div class="p-4 pt-0">
+                            <!-- CUSTOM OVERLAYS -->
+                            <div class="mb-4 bg-surface p-3 rounded-xl border border-border">
+                                <label class="block text-[10px] font-extrabold text-textmuted mb-1.5 uppercase tracking-wider">Upload Icon / Stiker Sendiri</label>
+                                <label id="drop_custom_overlays" class="upload-area p-3 flex flex-col items-center justify-center min-h-[60px] border-dashed">
+                                    <input type="file" id="img_custom_overlays" accept="image/png, image/svg+xml" multiple class="hidden">
+                                    <span class="text-[10px] text-textmain font-extrabold text-center">+ Tarik Ikon Food Grade / Anti-Karat Anda</span>
+                                </label>
+                                <div id="thumb_container_overlays" class="thumb-grid hidden mt-2"></div>
+                            </div>
+
+                            <div class="custom-check-grid mb-3">
+                                <label class="custom-check-label"><input type="checkbox" id="ctrl_cta" checked><span>Tombol Beli (CTA)</span></label>
+                                <label class="custom-check-label"><input type="checkbox" id="ctrl_price"><span>Harga / Diskon</span></label>
+                                <label class="custom-check-label"><input type="checkbox" id="ctrl_bullets"><span>Fitur Kegunaan</span></label>
+                                <label class="custom-check-label"><input type="checkbox" id="ctrl_warranty" checked><span>Badge Garansi</span></label>
+                                <label class="custom-check-label"><input type="checkbox" id="p_ready" checked><span>Ready Stock</span></label>
+                                <label class="custom-check-label"><input type="checkbox" id="p_official" checked><span>Official Store</span></label>
+                                <label class="custom-check-label"><input type="checkbox" id="ctrl_freeshipping"><span>Gratis Ongkir</span></label>
+                            </div>
+                            <div class="mt-3 pt-3 border-t border-border">
+                                <label class="custom-check-label w-full mb-2 bg-transparent border-0 p-0"><input type="checkbox" id="ctrl_variants" checked><span class="text-[11px]">Tampilkan Dimensi / Ukuran</span></label>
+                                <input type="text" id="p_var" value="28cm, 30cm, 32cm, 34cm, 36cm" placeholder="Ketik spesifikasi ukuran...">
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- TAB 2: DETAIL SLIDES -->
+                <div id="tabDetailContent" class="space-y-4 hidden">
+                    <div class="bg-accent/10 border border-accent/20 rounded-lg p-4">
+                        <p class="text-[11px] text-accent leading-relaxed font-bold">✨ Edukasi Visual. Upload foto bagian detail produk (misal: tekstur anti-lengket, saringan sink). AI akan menjelaskan kegunaannya kepada konsumen.</p>
+                    </div>
+                    <div class="border border-border rounded-xl p-4 bg-panel shadow-sm">
+                        <label id="drop_logo_detail" class="upload-area p-2 flex flex-col items-center justify-center h-14 mb-4">
+                            <input type="file" id="img_logo_detail" accept="image/*" class="hidden">
+                            <span id="preview_logo_detail_container" class="text-[10px] text-textmain font-bold">+ Upload Logo Khusus Detail</span>
+                            <img id="preview_logo_detail" class="h-full object-contain hidden absolute inset-0 m-auto p-1" src="">
+                            <button class="single-clear-btn" id="btn_clear_logo_detail" onclick="event.preventDefault(); clearSingleAsset('logo_detail', 'preview_logo_detail', 'preview_logo_detail_container', 'btn_clear_logo_detail')">×</button>
+                        </label>
+                        <label id="drop_details_multi" class="upload-area p-5 flex flex-col items-center justify-center min-h-[100px] mb-2">
+                            <input type="file" id="img_details_multi" accept="image/*" multiple class="hidden">
+                            <svg class="w-6 h-6 text-textmuted mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span class="text-[11px] text-textmain font-extrabold text-center">Tarik Kumpulan Foto Zoom Detail Alat Dapur</span>
+                        </label>
+                        <div id="thumb_container_details" class="thumb-grid hidden mb-4"></div>
+                        <label class="block text-[10px] font-bold text-textmuted mb-1.5 uppercase tracking-wider">Layout Slide Detail</label>
+                        <select id="d_focus" class="w-full">
+                            <option value="Magazine editorial style, minimalist layout">Editorial Spesifikasi (Elegan)</option>
+                            <option value="Modern Infographic tech style">Infografis Kegunaan (Menunjuk fitur)</option>
+                            <option value="Macro extreme close up focus">Fokus Tekstur Material (Zoom Ekstrem)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- GLOBAL CONFIGURATION (TABS 1 & 2) -->
+                <div id="globalConfigArea">
+                    <details class="bg-panel border border-border rounded-xl group mb-4 shadow-sm" open>
+                        <summary class="p-4 cursor-pointer flex justify-between items-center border-b border-border">
+                            <h3 class="text-[11px] font-extrabold text-textmain uppercase tracking-widest flex items-center gap-2"><svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg> Suasana Dapur & Lingkungan</h3>
+                            <svg class="w-5 h-5 text-textmuted group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </summary>
+                        <div class="p-4 space-y-4">
+                            <div class="bg-surface p-3 rounded-lg border border-border">
+                                <label class="block text-[10px] font-extrabold text-textmuted mb-1.5 uppercase tracking-wider">Fokus Copywriting</label>
+                                <select id="p_tone" class="w-full font-bold text-accent">
+                                    <option value="Solusi Dapur Cerdas">🍳 Solusi Dapur Cerdas (Fokus fungsi praktis & mempermudah hidup)</option>
+                                    <option value="Chef Profesional">👨‍🍳 Chef Profesional (Kualitas tangguh, awet, material premium)</option>
+                                    <option value="Emak-emak Bijak">👩 Ibu Cerdas (Aman untuk keluarga, hemat, mudah dibersihkan)</option>
+                                    <option value="Estetika Homeliving">✨ Estetika Homeliving (Desain cantik memperindah dapur)</option>
+                                    <option value="Hard Selling Promo">🔥 Hard Selling Promo (Beli sekarang, diskon, stok menipis!)</option>
+                                </select>
+                            </div>
+                            <!-- EXPANDED VIBE KITCHENWARE -->
+                            <div>
+                                <label class="block text-[10px] font-bold text-textmuted mb-1.5 uppercase tracking-wider">Mix Suasana (Vibe Studio)</label>
+                                <div class="multi-select-list" id="vibe_multi_select">
+                                    <label class="multi-select-item"><input type="checkbox" value="Auto" checked><span>✨ Auto (Biar AI yang pilihkan)</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Modern Minimalist Kitchen, clean, bright"><span>Dapur Minimalis Modern (Bersih, Terang)</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Luxury Marble Culinary Studio, elegant"><span>Dapur Marmer Mewah (Elegan)</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Industrial Chef Kitchen, stainless steel focus"><span>Dapur Industrial Chef (Pro, Logam)</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Cozy Homeliving Space, warm, inviting"><span>Homeliving Nyaman (Keluarga)</span></label>
+                                </div>
+                            </div>
+                            <!-- EXPANDED BACKGROUND KITCHENWARE -->
+                            <div>
+                                <label class="block text-[10px] font-bold text-textmuted mb-1.5 uppercase tracking-wider">Mix Latar Permukaan & Area</label>
+                                <div class="multi-select-list" id="bg_multi_select">
+                                    <label class="multi-select-item"><input type="checkbox" value="Auto" checked><span>✨ Auto (Sesuai Vibe)</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Premium White Marble Kitchen Countertop"><span>Permukaan Meja Marmer Putih Premium</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Wooden Butcher Block Table"><span>Meja Potong Kayu (Butcher Block)</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Modern Kitchen Island setting"><span>Di atas Kitchen Island Modern</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Clean Kitchen Backsplash with Subway Tiles"><span>Backsplash Dapur (Keramik Subway)</span></label>
+                                </div>
+                            </div>
+                            
+                            <!-- ADVANCED COLOR TONES -->
+                            <div class="bg-surface border border-border p-3 rounded-lg">
+                                <label class="block text-[10px] font-bold text-textmuted uppercase mb-2 text-center">Tone Warna Keseluruhan</label>
+                                <div class="flex gap-2 mb-3">
+                                    <div class="flex-1 flex items-center justify-center gap-2 border border-border p-1.5 rounded"><span class="text-[9px] font-bold uppercase">Utama</span><input type="color" id="p_cmain_hex" value="#111827" class="w-5 h-5 rounded cursor-pointer border-0 p-0 bg-transparent"><input type="text" id="p_cmain" value="#111827" class="w-14 border-0 text-[10px] p-0 font-bold uppercase bg-transparent text-center hidden md:block"></div>
+                                    <div class="flex-1 flex items-center justify-center gap-2 border border-border p-1.5 rounded"><span class="text-[9px] font-bold uppercase">Aksen</span><input type="color" id="p_cacc_hex" value="#f59e0b" class="w-5 h-5 rounded cursor-pointer border-0 p-0 bg-transparent"><input type="text" id="p_cacc" value="#f59e0b" class="w-14 border-0 text-[10px] p-0 font-bold uppercase bg-transparent text-center hidden md:block"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="bg-panel border border-border rounded-xl group mb-4 shadow-sm">
+                        <summary class="p-4 cursor-pointer flex justify-between items-center border-b border-border">
+                            <h3 class="text-[11px] font-extrabold text-textmain uppercase tracking-widest flex items-center gap-2"><svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg> Kualitas Render & FX Produk</h3>
+                            <svg class="w-5 h-5 text-textmuted group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </summary>
+                        <div class="p-4 space-y-4">
+                            <!-- EXPANDED ENGINES -->
+                            <div>
+                                <label class="block text-[10px] font-bold text-textmuted mb-1.5 uppercase tracking-wider">Software Render & Kualitas</label>
+                                <div class="multi-select-list" id="render_multi_select">
+                                    <label class="multi-select-item"><input type="checkbox" value="photorealistic commercial product photography, incredibly detailed, 8k resolution" checked><span>Realistis Fotografi Komersial Produk</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Unreal Engine 5.3 render, global illumination"><span>Unreal Engine 5 (Realistis Game)</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="Octane Render, high detail glossy materials, stunning reflections"><span>Octane Render (Sempurna untuk Stainless Steel)</span></label>
+                                </div>
+                            </div>
+                            <!-- CAMERA ANGLE -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="block text-[10px] font-bold text-textmuted mb-1 uppercase">Sudut Pandang</label><select id="p_cam_angle"><option value="">Auto Angle</option><option value="Dynamic eye-level perspective">Eye-Level (Setara Mata)</option><option value="Top-down flatlay knolling view">Flatlay (Sorot Atas)</option><option value="Low angle heroic shot looking up">Low Angle (Menampilkan Ketebalan)</option></select></div>
+                                <div><label class="block text-[10px] font-bold text-textmuted mb-1 uppercase">Pencahayaan</label><select id="p_lighting"><option value="">Auto Light</option><option value="studio softbox lighting">Softbox Studio (Terang Rata)</option><option value="golden hour sunlight casting natural kitchen shadows">Sinar Jendela Alami (Golden Hour)</option></select></div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-textmuted mb-1.5 uppercase tracking-wider">Efek Visual Aksi (FX)</label>
+                                <div class="multi-select-list" id="fx_multi_select">
+                                    <label class="multi-select-item"><input type="checkbox" value="Clean no extra effects" checked><span>Produk Bersih (Tanpa Efek Tambahan)</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="dynamic water splashes, washing vegetables, liquid drops"><span>💦 Cipratan Air / Mencuci (Untuk Sink)</span></label>
+                                    <label class="multi-select-item"><input type="checkbox" value="cinematic volumetric smoke, rising hot steam from cooking"><span>💨 Asap / Uap Panas Mengepul (Panci/Wajan)</span></label>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- ========================== TAB 3: EDITOR (AI MAGIC STUDIO) ========================== -->
+                <div id="tabEditorContent" class="space-y-5 hidden h-full flex flex-col p-1 pb-10">
+                    <div class="bg-accent/5 p-4 rounded-xl border border-accent/20 transition-all hover:bg-accent/10">
+                        <p class="text-[11px] font-extrabold text-accent mb-2 text-center uppercase tracking-widest">Mulai Edit Gambar Baru</p>
+                        <label id="sidebar_editor_dropzone" class="upload-area p-3 flex flex-col items-center justify-center h-16 cursor-pointer bg-panel border-accent/30 hover:border-accent shadow-inner">
+                            <input type="file" id="sidebar_editor_upload" accept="image/*" class="hidden">
+                            <span class="text-[11px] font-extrabold text-textmain">Tarik / Klik Upload Foto Dapur/Produk Anda</span>
+                        </label>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto space-y-6">
+                        <div>
+                            <h4 class="text-[11px] font-extrabold text-textmuted mb-3 uppercase tracking-widest px-2 flex items-center gap-1.5"><svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg> AI Enhance</h4>
+                            <div class="grid grid-cols-2 gap-2 px-1">
+                                <div class="editor-tool-btn p-3 flex-row justify-start gap-3" onclick="executeEditorPrompt('Remove the background entirely, make the background pure solid white. Keep the main kitchenware subject perfectly intact.', 'Membersihkan Background...')">
+                                    <div class="tool-icon w-8 h-8 mb-0 shrink-0 bg-red-500/10 text-red-500 shadow-sm"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg></div>
+                                    <span class="text-[11px] font-bold text-textmain">Hapus Latar (Putih)</span>
+                                </div>
+                                <div class="editor-tool-btn p-3 flex-row justify-start gap-3" onclick="executeEditorPrompt('Upscale this image to maximum 8k resolution, enhance metallic textures and details, sharpen, remove noise.', 'Meningkatkan Resolusi 8K...')">
+                                    <div class="tool-icon w-8 h-8 mb-0 shrink-0 bg-blue-500/10 text-blue-500 shadow-sm"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg></div>
+                                    <span class="text-[11px] font-bold text-textmain">Upscale HD Alat Dapur</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-[11px] font-extrabold text-textmuted mb-3 uppercase tracking-widest px-2 flex items-center gap-1.5"><svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg> AI Transform</h4>
+                            <div class="grid grid-cols-2 gap-2 px-1">
+                                <div class="editor-tool-btn flex-row justify-start gap-3 p-4" onclick="openMagicEditModal()">
+                                    <div class="tool-icon w-10 h-10 mb-0 shrink-0 shadow-sm"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></div>
+                                    <div class="text-left"><span class="text-[11px] font-extrabold text-textmain block leading-tight">Magic Edit <br><span class="text-[9px] font-medium text-textmuted">Ketik Perintah Bebas</span></span></div>
+                                </div>
+                                <div class="editor-tool-btn flex-row justify-start gap-3 p-4" onclick="executeEditorPrompt('Smart resize and expand the image borders seamlessly to fit a 9:16 vertical Instagram Story aspect ratio. Fill the new space intelligently with matching kitchen environment.', 'Konversi ke 9:16 Story...')">
+                                    <div class="tool-icon w-10 h-10 mb-0 shrink-0 shadow-sm bg-accent/10"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg></div>
+                                    <div class="text-left"><span class="text-[11px] font-extrabold text-textmain block leading-tight">Smart Resize <br><span class="text-[9px] font-medium text-textmuted">Ubah ke IG Story (9:16)</span></span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- GLOBAL FOOTER (RENDER BUTTON) -->
+            <div class="p-5 bg-panel border-t border-border z-30 shadow-[0_-10px_25px_rgba(0,0,0,0.05)]" id="mainFooterAction">
+                <div class="bg-surface p-4 rounded-xl border border-border mb-4 shadow-inner">
+                    <div class="flex justify-between items-end mb-3"><label class="text-[10px] font-extrabold text-textmain uppercase tracking-widest">Target Render Output</label><span id="qty_label" class="text-xs font-extrabold bg-accent text-white px-3 py-1 rounded shadow-md">4 Gambar</span></div>
+                    <input type="range" id="p_qty" min="1" max="10" value="4" class="w-full accent-accent h-1.5 bg-border rounded-full appearance-none mb-4 cursor-pointer">
+                    <div class="grid grid-cols-2 gap-3">
+                        <select id="p_ratio" class="font-bold text-textmain shadow-sm border-border"><option value="1:1">1:1 (Square/Katalog)</option><option value="4:5">4:5 (IG Portrait)</option><option value="16:9">16:9 (Landscape Banner)</option><option value="9:16">9:16 (Story/Tiktok/Reels)</option></select>
+                        <label class="flex items-center justify-center bg-panel border border-border rounded-lg cursor-pointer hover:border-accent transition-colors"><input type="checkbox" id="p_autovariation" checked class="accent-accent w-4 h-4 mr-2"><span class="text-[11px] font-extrabold text-textmain uppercase">Auto Variasi Angle</span></label>
+                    </div>
+                </div>
+                
+                <div id="errorMessage" class="hidden mb-3 rounded-lg bg-red-500/10 p-3 text-[11px] text-red-500 border border-red-500/20 max-h-24 overflow-y-auto font-medium"></div>
+                <button id="generateBtn" class="w-full bg-accent hover:bg-accenthover text-white font-extrabold py-4 rounded-xl transition-all shadow-[0_4px_15px_rgba(234,88,12,0.3)] flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <span class="text-sm">Render Banner Homeliving AI</span>
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- ================= RIGHT PANEL: KANVAS & GALERI ================= -->
+        <main class="flex-1 flex flex-col h-full bg-surface relative overflow-hidden z-10 transition-colors">
+            <!-- Header Gallery -->
+            <div class="h-20 shrink-0 border-b border-border bg-surface flex justify-between items-center px-8 z-10 shadow-sm transition-colors" id="galleryHeader">
+                <div>
+                    <h2 class="text-textmain font-extrabold text-2xl tracking-tight flex items-center gap-2" id="galleryTitle">Katalog Banner Studio <span class="w-2.5 h-2.5 rounded-full bg-accent animate-pulse shadow-[0_0_10px_rgba(234,88,12,0.8)]"></span></h2>
+                    <p class="text-textmuted text-xs font-medium mt-1" id="galleryStatus">Sistem AI siap memproses karya dapur Anda.</p>
+                </div>
+                <button id="downloadAllBtn" class="hidden bg-panel border border-border hover:border-accent text-textmain px-5 py-2.5 text-xs font-extrabold rounded-lg shadow-sm transition-all flex items-center gap-2 hover:-translate-y-0.5">
+                    <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg> Unduh Semua (HD)
+                </button>
+            </div>
+
+            <!-- Scrollable Canvas Area -->
+            <div class="flex-1 overflow-y-auto p-8 w-full flex flex-col items-center relative" id="mainCanvasScroll">
+                <div class="w-full max-w-[1400px]">
+                    <!-- Empty State Galeri -->
+                    <div id="initialState" class="flex flex-col items-center justify-center w-full mt-24 fade-in">
+                        <div class="w-32 h-32 mb-6 rounded-3xl bg-panel border border-border flex items-center justify-center text-border shadow-xl transform -rotate-3 transition-transform hover:rotate-0">
+                            <svg class="w-12 h-12 text-textmuted/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <h3 class="text-textmain text-2xl font-extrabold mb-2 tracking-tight">Kanvas Masih Kosong</h3>
+                        <p class="text-textmuted text-sm font-medium text-center max-w-sm leading-relaxed">Mulai dengan menarik foto produk alat rumah tangga Anda ke panel di sebelah kiri, sesuaikan parameter kepadatan teks, lalu klik Render.</p>
+                    </div>
+
+                    <!-- Gallery Grid -->
+                    <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 pb-24 w-full hidden"></div>
+                    
+                    <!-- Editor Canvas (Tab 3) -->
+                    <div id="editorCanvasArea" class="hidden w-full h-full pb-10 flex-col items-center relative fade-in">
+                        
+                        <!-- Undo/Redo & Compare Controls -->
+                        <div id="editorHistoryControls" class="w-full max-w-3xl flex justify-between items-center mb-4 hidden bg-panel border border-border p-2 rounded-2xl shadow-md">
+                            <div class="flex gap-2">
+                                <button onclick="undoEdit()" id="btnUndo" class="p-2.5 bg-surface border border-border rounded-xl text-textmain hover:border-accent hover:text-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors shadow-sm" title="Undo (Kembali)"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg></button>
+                                <button onclick="redoEdit()" id="btnRedo" class="p-2.5 bg-surface border border-border rounded-xl text-textmain hover:border-accent hover:text-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors shadow-sm" title="Redo (Maju)"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"></path></svg></button>
+                                <div class="h-8 w-px bg-border mx-1 self-center"></div>
+                                <button id="btnCompare" class="p-2.5 px-5 bg-surface border border-border rounded-xl text-textmain hover:bg-accent/10 hover:border-accent hover:text-accent transition-colors shadow-sm flex items-center gap-2 font-extrabold text-xs select-none" title="Tahan untuk melihat gambar original"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg> TAHAN: BANDINGKAN</button>
+                            </div>
+                            <span id="editorActionStatus" class="text-xs font-bold text-accent hidden flex items-center gap-2 px-4 py-2 rounded-xl border border-accent/20 bg-accent/10"></span>
+                        </div>
+
+                        <!-- Editor Center Dropzone / Canvas -->
+                        <label id="editorDropZone" class="bg-panel p-8 rounded-[2rem] border-2 border-dashed border-border hover:border-accent cursor-pointer shadow-2xl relative group max-w-3xl w-full flex flex-col items-center min-h-[55vh] justify-center transition-all overflow-hidden">
+                            <input type="file" id="editor_main_upload" accept="image/*" class="hidden">
+                            
+                            <!-- Loading Overlay -->
+                            <div id="editorLoadingOverlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-[2rem] hidden bg-surface/80 backdrop-blur-md">
+                                <div class="btn-loader border-t-accent w-12 h-12 mb-4 border-4"></div>
+                                <span class="text-xs font-extrabold text-textmain uppercase tracking-widest bg-panel border border-border px-5 py-2.5 rounded-xl shadow-xl">Sihir AI Sedang Memproses...</span>
+                            </div>
+
+                            <!-- Empty State Editor -->
+                            <div id="editorEmptyState" class="text-center group-hover:scale-105 transition-transform duration-300 pointer-events-none">
+                                <div class="w-24 h-24 bg-surface rounded-full flex items-center justify-center mx-auto mb-5 border border-border shadow-sm group-hover:border-accent group-hover:text-accent transition-colors">
+                                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                </div>
+                                <h3 class="text-xl font-extrabold text-textmain mb-2">Tarik & Lepas Gambar ke Sini</h3>
+                                <p class="text-xs text-textmuted font-medium max-w-xs mx-auto">Upload gambar dapur/produk untuk diedit, atau pilih gambar hasil render dari Galeri Katalog.</p>
+                            </div>
+                            
+                            <!-- The Edited Image -->
+                            <img id="mainEditorImg" src="" class="max-w-full max-h-[65vh] object-contain rounded-xl hidden shadow-2xl border border-border z-10 pointer-events-none">
+                            
+                            <!-- Download / Format Tools -->
+                            <div id="editorImgControls" class="absolute top-6 right-6 hidden gap-2 bg-panel/95 p-2 rounded-xl shadow-xl border border-border backdrop-blur-xl z-30" onclick="event.preventDefault(); event.stopPropagation();">
+                                <select id="downloadFormat" class="bg-surface border border-border text-textmain text-xs rounded-lg px-3 py-1 font-bold outline-none cursor-pointer hover:border-accent shadow-inner">
+                                    <option value="png">PNG (8K HD)</option>
+                                    <option value="jpeg">JPG (Kecil)</option>
+                                </select>
+                                <button onclick="downloadEditorImg()" class="p-2.5 text-white bg-accent hover:bg-accenthover rounded-lg shadow-md border border-transparent transition-all flex items-center gap-1.5 px-4" title="Simpan Gambar Edit">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg> <span class="text-xs font-bold">Simpan</span>
+                                </button>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="fixed inset-0 bg-black/95 z-50 hidden flex-col items-center justify-center backdrop-blur-xl">
+        <button id="closeLightbox" class="absolute top-6 right-6 text-white hover:text-red-500 p-3 bg-white/10 rounded-full transition-colors border border-white/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <img id="lightboxImg" src="" class="max-w-[95vw] max-h-[85vh] object-contain rounded-2xl border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+        <div class="mt-8">
+            <button id="lbDownloadBtn" class="bg-accent text-white px-8 py-4 rounded-xl font-extrabold shadow-[0_4px_20px_rgba(234,88,12,0.5)] hover:scale-105 transition-transform flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg> Download Resolusi 8K HD
+            </button>
+        </div>
+    </div>
+
+    <!-- MAGIC EDIT INPUT MODAL -->
+    <div id="magicEditInputModal" class="fixed inset-0 bg-black/80 z-50 hidden flex-col items-center justify-center backdrop-blur-md">
+        <div class="bg-panel p-8 rounded-3xl shadow-2xl border border-border w-[90%] max-w-lg">
+            <h3 class="text-xl font-extrabold text-textmain mb-1.5 flex items-center gap-2"><svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg> Instruksi AI Magic Edit</h3>
+            <p class="text-[13px] text-textmuted mb-6 leading-relaxed">Berikan instruksi menggunakan bahasa gaul/sehari-hari atau formal. Cth: "Ubah mejanya jadi kayu jati", "Hapus panci yang di belakang", atau "Tambahin sayur tomat di samping wajan".</p>
+            <textarea id="magicEditPrompt" rows="4" class="w-full rounded-xl border border-border bg-surface p-4 text-sm focus:ring-2 focus:ring-accent outline-none mb-6 text-textmain placeholder-textmuted font-medium shadow-inner" placeholder="Ketik apa yang mau diubah di sini..."></textarea>
+            <div class="flex justify-end gap-3">
+                <button onclick="document.getElementById('magicEditInputModal').classList.add('hidden')" class="px-5 py-2.5 rounded-xl text-textmuted hover:bg-surface text-sm font-bold transition-colors border border-transparent hover:border-border">Batal</button>
+                <button onclick="executeMagicEdit()" class="bg-accent hover:bg-accenthover text-white px-6 py-2.5 rounded-xl text-sm font-extrabold shadow-lg transition-transform hover:-translate-y-0.5">Terapkan Magic Edit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT UTAMA -->
+    <script>
+        // 1. GLOBAL API & SAFEGUARDS
+        window.callGeminiWithRetry = async (payload, maxRetries = 3) => {
+            const apiKey = "AQ.Ab8RN6IiGNyTo-6KofSRnzhJHAnwacAVu4nGEaKq0Ht98e7eoQ"; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
+                    const data = await response.json();
+                    const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                    if (part?.inlineData) return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+                    throw new Error("Gagal render (Ditolak filter keamanan AI).");
+                } catch (e) { 
+                    if (i === maxRetries - 1) throw new Error(e.message || "Server Google Sibuk. Coba Render Ulang."); 
+                    await new Promise(res => setTimeout(res, 2500)); 
+                }
+            }
+        };
+
+        const val = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+        const chk = (id) => { const el = document.getElementById(id); return el ? el.checked : false; };
+
+        // 2. STATE DATA
+        let currentMode = 'hero'; 
+        let generatedImages = [];
+        let imageAssets = { products: [], refs: [], details: [], overlays: [], logo: null, logo_detail: null }; 
+        
+        window.editorHistory = [];
+        window.editorHistoryIndex = -1;
+        window.originalEditorImage = null;
+
+        // 3. THEME SWITCHER LOGIC
+        window.setTheme = (themeName) => {
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('adStudioTheme', themeName);
+        };
+        if(localStorage.getItem('adStudioTheme')) { setTheme(localStorage.getItem('adStudioTheme')); }
+
+        // VISUAL FONT SELECTOR LOGIC
+        const fontCards = document.querySelectorAll('.font-card');
+        fontCards.forEach(card => {
+            card.addEventListener('click', () => {
+                fontCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                document.getElementById('p_font').value = card.getAttribute('data-font');
+            });
+        });
+
+        // 4. RANDOMIZE SURPRISE ME
+        window.randomizeSettings = () => {
+            const vibes = document.querySelectorAll('#vibe_multi_select input[type="checkbox"]:not([value="Auto"])');
+            const bgs = document.querySelectorAll('#bg_multi_select input[type="checkbox"]:not([value="Auto"])');
+            const fx = document.querySelectorAll('#fx_multi_select input[type="checkbox"]:not([value*="Clean"])');
+            
+            if(document.querySelector('#vibe_multi_select input[value="Auto"]')) document.querySelector('#vibe_multi_select input[value="Auto"]').checked = false;
+            if(document.querySelector('#bg_multi_select input[value="Auto"]')) document.querySelector('#bg_multi_select input[value="Auto"]').checked = false;
+            if(document.querySelector('#fx_multi_select input[value*="Clean"]')) document.querySelector('#fx_multi_select input[value*="Clean"]').checked = false;
+
+            vibes.forEach(v => v.checked = Math.random() > 0.8);
+            bgs.forEach(b => b.checked = Math.random() > 0.8);
+            fx.forEach(f => f.checked = Math.random() > 0.75);
+
+            if(vibes.length && !Array.from(vibes).some(v=>v.checked)) vibes[Math.floor(Math.random()*vibes.length)].checked = true;
+            if(bgs.length && !Array.from(bgs).some(b=>b.checked)) bgs[Math.floor(Math.random()*bgs.length)].checked = true;
+
+            const rColor = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            const c1 = rColor(), c2 = rColor();
+            if(document.getElementById('p_cmain_hex')) { document.getElementById('p_cmain_hex').value = c1; document.getElementById('p_cmain').value = c1; }
+            if(document.getElementById('p_cacc_hex')) { document.getElementById('p_cacc_hex').value = c2; document.getElementById('p_cacc').value = c2; }
+
+            fontCards.forEach(c => c.classList.remove('active'));
+            const randomFont = fontCards[Math.floor(Math.random() * fontCards.length)];
+            randomFont.classList.add('active');
+            document.getElementById('p_font').value = randomFont.getAttribute('data-font');
+
+            switchTab('hero');
+            const btn = event.currentTarget; const originalHTML = btn.innerHTML;
+            btn.innerHTML = `✨ Tersulap!`; btn.classList.add('text-accent', 'border-accent');
+            setTimeout(() => { btn.innerHTML = originalHTML; btn.classList.remove('text-accent', 'border-accent'); }, 1500);
+        };
+
+        // 5. EDITOR TAB LOGIC
+        window.sendToEditor = (imgSrc) => {
+            switchTab('editor');
+            document.getElementById('editorEmptyState')?.classList.add('hidden');
+            const mainImg = document.getElementById('mainEditorImg');
+            if(mainImg) { mainImg.src = imgSrc; mainImg.classList.remove('hidden'); }
+            
+            document.getElementById('editorImgControls')?.classList.remove('hidden');
+            document.getElementById('editorImgControls')?.classList.add('flex');
+            document.getElementById('editorHistoryControls')?.classList.remove('hidden');
+            document.getElementById('editorHistoryControls')?.classList.add('flex');
+            document.getElementById('editorDropZone')?.classList.remove('border-dashed', 'border-2', 'p-8'); 
+            document.getElementById('editorDropZone')?.classList.add('p-0', 'border-0'); 
+            
+            window.originalEditorImage = imgSrc;
+            window.editorHistory = [imgSrc];
+            window.editorHistoryIndex = 0;
+            updateHistoryButtons();
+        };
+
+        window.updateHistoryButtons = () => {
+            const btnUndo = document.getElementById('btnUndo');
+            const btnRedo = document.getElementById('btnRedo');
+            if(btnUndo) btnUndo.disabled = window.editorHistoryIndex <= 0;
+            if(btnRedo) btnRedo.disabled = window.editorHistoryIndex >= window.editorHistory.length - 1;
+        };
+
+        window.undoEdit = () => {
+            if (window.editorHistoryIndex > 0) {
+                window.editorHistoryIndex--;
+                document.getElementById('mainEditorImg').src = window.editorHistory[window.editorHistoryIndex];
+                updateHistoryButtons();
+            }
+        };
+
+        window.redoEdit = () => {
+            if (window.editorHistoryIndex < window.editorHistory.length - 1) {
+                window.editorHistoryIndex++;
+                document.getElementById('mainEditorImg').src = window.editorHistory[window.editorHistoryIndex];
+                updateHistoryButtons();
+            }
+        };
+
+        // Compare Feature Logic
+        const btnCompare = document.getElementById('btnCompare');
+        if(btnCompare) {
+            const showOriginal = () => {
+                if(window.originalEditorImage && document.getElementById('mainEditorImg')) {
+                    document.getElementById('mainEditorImg').src = window.originalEditorImage;
+                    btnCompare.classList.add('bg-accent/20', 'text-accent', 'border-accent');
+                }
+            };
+            const showEdited = () => {
+                if(window.editorHistory.length > 0 && document.getElementById('mainEditorImg')) {
+                    document.getElementById('mainEditorImg').src = window.editorHistory[window.editorHistoryIndex];
+                    btnCompare.classList.remove('bg-accent/20', 'text-accent', 'border-accent');
+                }
+            };
+            btnCompare.addEventListener('mousedown', showOriginal);
+            btnCompare.addEventListener('touchstart', showOriginal);
+            btnCompare.addEventListener('mouseup', showEdited);
+            btnCompare.addEventListener('touchend', showEdited);
+            btnCompare.addEventListener('mouseleave', showEdited);
+        }
+
+        window.pushToHistory = (imgUrl) => {
+            window.editorHistory = window.editorHistory.slice(0, window.editorHistoryIndex + 1);
+            window.editorHistory.push(imgUrl);
+            if (window.editorHistory.length > 10) window.editorHistory.shift(); 
+            else window.editorHistoryIndex++;
+            updateHistoryButtons();
+        };
+
+        window.executeSimulatedTool = (toolName, loadingText) => {
+            const mainImg = document.getElementById('mainEditorImg');
+            if(!mainImg || !mainImg.src || mainImg.classList.contains('hidden')) return alert("Upload atau pilih gambar dari galeri terlebih dahulu!");
+            executeEditorPrompt(toolName, loadingText);
+        };
+
+        window.openMagicEditModal = () => {
+            const mainImg = document.getElementById('mainEditorImg');
+            if(!mainImg || !mainImg.src || mainImg.classList.contains('hidden')) return alert("Upload gambar terlebih dahulu di Editor!");
+            if(document.getElementById('magicEditPrompt')) document.getElementById('magicEditPrompt').value = '';
+            const modal = document.getElementById('magicEditInputModal');
+            if(modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        };
+
+        window.executeMagicEdit = () => {
+            const prompt = val('magicEditPrompt');
+            if(!prompt) return alert("Instruksi tidak boleh kosong!");
+            document.getElementById('magicEditInputModal')?.classList.add('hidden');
+            executeEditorPrompt(prompt, "Sihir AI Sedang Bekerja...");
+        };
+
+        window.executeEditorPrompt = async (instruction, loadingText) => {
+            const mainImg = document.getElementById('mainEditorImg');
+            if(!mainImg || !mainImg.src) return;
+            
+            const overlay = document.getElementById('editorLoadingOverlay');
+            if(overlay) { overlay.classList.remove('hidden'); overlay.querySelector('span').innerText = loadingText; }
+            
+            const statusDiv = document.getElementById('editorActionStatus');
+            if(statusDiv) statusDiv.classList.add('hidden');
+            
+            const imgSrc = mainImg.src;
+            if (!imgSrc.startsWith('data:')) {
+                if(overlay) overlay.classList.add('hidden');
+                return alert("Format gambar tidak didukung untuk diedit (Bukan base64). Silakan gunakan gambar hasil render atau upload ulang.");
+            }
+            
+            const mimeType = imgSrc.substring(imgSrc.indexOf(":")+1, imgSrc.indexOf(";"));
+            const base64Data = imgSrc.substring(imgSrc.indexOf(",")+1);
+            
+            try {
+                const imgUrl = await window.callGeminiWithRetry({
+                    contents: [{ role: 'user', parts: [
+                        { text: `Image editing AI command: "${instruction}". Strictly modify the provided image exactly as requested. Maintain commercial lighting, shadows, and extremely high 8k resolution. Do not distort the original main product subject.` },
+                        { inlineData: { mimeType: mimeType, data: base64Data } }
+                    ]}],
+                    generationConfig: { responseModalities: ['IMAGE'] }
+                });
+                mainImg.src = imgUrl;
+                window.pushToHistory(imgUrl);
+                
+                if(statusDiv) {
+                    statusDiv.classList.remove('hidden');
+                    statusDiv.innerHTML = `✓ Edit Sukses!`;
+                    setTimeout(() => statusDiv.classList.add('hidden'), 3000);
+                }
+            } catch (e) {
+                alert(`Gagal mengedit: ${e.message}`);
+            } finally {
+                if(overlay) overlay.classList.add('hidden');
+            }
+        };
+
+        window.downloadEditorImg = () => {
+            const format = val('downloadFormat') || 'png';
+            const src = document.getElementById('mainEditorImg').src;
+            const a = document.createElement('a');
+            
+            if(format === 'jpeg') {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = () => {
+                    canvas.width = img.width; canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    a.href = canvas.toDataURL('image/jpeg', 0.9);
+                    a.download = `AdStudioPro_Edit_${Date.now()}.jpg`;
+                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                };
+                img.src = src;
+            } else {
+                a.href = src; a.download = `AdStudioPro_Edit_${Date.now()}.png`;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            }
+        };
+
+        // 6. INITIALIZATION
+        document.addEventListener('DOMContentLoaded', () => {
+            const generateBtn = document.getElementById('generateBtn');
+            const galleryGrid = document.getElementById('galleryGrid');
+            const qtySlider = document.getElementById('p_qty');
+            
+            if(qtySlider) { qtySlider.addEventListener('input', (e) => { const lbl = document.getElementById('qty_label'); if(lbl) lbl.innerText = `${e.target.value} Gambar`; }); }
+            
+            const autoDataToggle = document.getElementById('auto_product_data');
+            if(autoDataToggle) {
+                autoDataToggle.addEventListener('change', (e) => {
+                    const isAuto = e.target.checked;
+                    const fields = document.getElementById('manual_data_fields').querySelectorAll('input');
+                    fields.forEach(f => {
+                        if(isAuto) { f.dataset.oldVal = f.value; f.value = "AI Auto-Gen..."; f.disabled = true; f.classList.add('opacity-50'); } 
+                        else { f.value = f.dataset.oldVal || ""; f.disabled = false; f.classList.remove('opacity-50'); }
+                    });
+                });
+            }
+
+            const getSelectedMixLocal = (containerId) => {
+                const container = document.getElementById(containerId);
+                if(!container) return [];
+                return Array.from(container.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value).filter(v => v !== 'Auto' && !v.includes('Clean no extra'));
+            };
+            
+            const handleMixLogicLocal = (containerId) => {
+                const container = document.getElementById(containerId);
+                if(!container) return;
+                const autoCheck = container.querySelector('input[value="Auto"]') || container.querySelector('input[value*="Clean"]');
+                const otherChecks = container.querySelectorAll('input[type="checkbox"]:not([value="Auto"]):not([value*="Clean"])');
+                if(!autoCheck) return;
+                otherChecks.forEach(cb => {
+                    cb.addEventListener('change', () => {
+                        if(cb.checked) autoCheck.checked = false;
+                        if(!Array.from(otherChecks).some(c => c.checked)) autoCheck.checked = true;
+                    });
+                });
+                autoCheck.addEventListener('change', (e) => {
+                    if(autoCheck.checked) otherChecks.forEach(c => c.checked = false);
+                    else { e.preventDefault(); autoCheck.checked = true; } 
+                });
+            };
+            handleMixLogicLocal('vibe_multi_select'); handleMixLogicLocal('bg_multi_select');
+            handleMixLogicLocal('render_multi_select'); handleMixLogicLocal('fx_multi_select');
+
+            const setupDragDropLocal = (dropZoneId, inputId, onFileCallback = null) => {
+                const dropZone = document.getElementById(dropZoneId); const input = document.getElementById(inputId);
+                if(!dropZone || !input) return;
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => dropZone.addEventListener(e, (ev)=>{ev.preventDefault(); ev.stopPropagation();}, false));
+                ['dragenter', 'dragover'].forEach(e => dropZone.addEventListener(e, () => dropZone.classList.add('editor-drop-active'), false));
+                ['dragleave', 'drop'].forEach(e => dropZone.addEventListener(e, () => dropZone.classList.remove('editor-drop-active'), false));
+                dropZone.addEventListener('drop', (e) => { 
+                    if (e.dataTransfer.files.length) { 
+                        input.files = e.dataTransfer.files; 
+                        input.dispatchEvent(new Event('change')); 
+                        if(onFileCallback) onFileCallback();
+                    } 
+                }, false);
+            };
+
+            const ctrlVariants = document.getElementById('ctrl_variants');
+            if(ctrlVariants) {
+                ctrlVariants.addEventListener('change', (e) => { const area = document.getElementById('variant_input_area'); if(area) area.style.display = e.target.checked ? 'block' : 'none'; });
+            }
+
+            window.switchTab = (mode) => {
+                currentMode = mode;
+                ['tabHeroContent', 'tabDetailContent', 'tabEditorContent'].forEach(id => { const el = document.getElementById(id); if(el) el.classList.add('hidden'); });
+                ['btnTabHero', 'btnTabDetail', 'btnTabEditor'].forEach(id => { const el = document.getElementById(id); if(el) { el.classList.remove('active'); el.classList.add('inactive'); } });
+                
+                const btnId = mode === 'hero' ? 'btnTabHero' : (mode === 'detail' ? 'btnTabDetail' : 'btnTabEditor');
+                const btnEl = document.getElementById(btnId); if(btnEl) { btnEl.classList.remove('inactive'); btnEl.classList.add('active'); }
+                
+                const globalConf = document.getElementById('globalConfigArea'); if(globalConf) globalConf.style.display = mode === 'editor' ? 'none' : 'block';
+                const mainFooter = document.getElementById('mainFooterAction'); if(mainFooter) mainFooter.style.display = mode === 'editor' ? 'none' : 'block';
+                
+                if (mode === 'editor') {
+                    document.getElementById('tabEditorContent')?.classList.remove('hidden');
+                    document.getElementById('galleryHeader')?.classList.add('hidden');
+                    document.getElementById('galleryGrid')?.classList.add('hidden');
+                    document.getElementById('initialState')?.classList.add('hidden');
+                    const canvasArea = document.getElementById('editorCanvasArea'); if(canvasArea) { canvasArea.classList.remove('hidden'); canvasArea.classList.add('flex'); }
+                } else {
+                    const contentId = mode === 'hero' ? 'tabHeroContent' : 'tabDetailContent';
+                    document.getElementById(contentId)?.classList.remove('hidden');
+                    document.getElementById('galleryHeader')?.classList.remove('hidden');
+                    
+                    const canvasArea = document.getElementById('editorCanvasArea'); if(canvasArea) { canvasArea.classList.add('hidden'); canvasArea.classList.remove('flex'); }
+                    
+                    if(generatedImages.length > 0) { document.getElementById('galleryGrid')?.classList.remove('hidden'); document.getElementById('initialState')?.classList.add('hidden'); } 
+                    else { document.getElementById('initialState')?.classList.remove('hidden'); }
+                    
+                    const titleEl = document.getElementById('galleryTitle'); if(titleEl) titleEl.innerText = mode === 'hero' ? 'Katalog Banner Studio' : 'Detail Slides Studio';
+                }
+            };
+
+            const cMainHex = document.getElementById('p_cmain_hex'); if(cMainHex) cMainHex.addEventListener('input', (e) => { const el=document.getElementById('p_cmain'); if(el) el.value = e.target.value; });
+            const cAccHex = document.getElementById('p_cacc_hex'); if(cAccHex) cAccHex.addEventListener('input', (e) => { const el=document.getElementById('p_cacc'); if(el) el.value = e.target.value; });
+
+            // Init standard Drag & Drop
+            setupDragDropLocal('drop_logo', 'img_logo'); setupDragDropLocal('drop_logo_detail', 'img_logo_detail');
+            setupDragDropLocal('drop_product_multi', 'img_product_multi'); setupDragDropLocal('drop_ref_multi', 'img_ref_multi');
+            setupDragDropLocal('drop_details_multi', 'img_details_multi');
+            setupDragDropLocal('drop_custom_overlays', 'img_custom_overlays');
+
+            // Init Editor Drag & Drop
+            setupDragDropLocal('editorDropZone', 'editor_main_upload');
+            setupDragDropLocal('sidebar_editor_dropzone', 'sidebar_editor_upload');
+
+            window.removeAssetArrayItem = (assetKey, index, containerId) => { imageAssets[assetKey].splice(index, 1); renderThumbnails(assetKey, containerId); };
+            window.clearSingleAsset = (assetKey, previewId, containerId, btnId) => {
+                imageAssets[assetKey] = null; 
+                const pEl = document.getElementById(previewId); if(pEl) { pEl.src = ''; pEl.classList.add('hidden'); }
+                const cEl = document.getElementById(containerId); if(cEl) cEl.classList.remove('hidden'); 
+                const bEl = document.getElementById(btnId); if(bEl) bEl.style.display = 'none';
+            };
+
+            const renderThumbnails = (assetKey, containerId) => {
+                const container = document.getElementById(containerId); if(!container) return;
+                container.innerHTML = '';
+                if (imageAssets[assetKey].length === 0) { container.classList.add('hidden'); return; }
+                container.classList.remove('hidden');
+                imageAssets[assetKey].forEach((item, index) => container.insertAdjacentHTML('beforeend', `<div class="thumb-item"><img src="${item.full}"><button class="btn-delete" onclick="event.preventDefault(); event.stopPropagation(); removeAssetArrayItem('${assetKey}', ${index}, '${containerId}')">×</button></div>`));
+            };
+
+            const handleUpload = (inputId, previewId, containerId, assetKey, btnId, isMulti) => {
+                const inputEl = document.getElementById(inputId); if(!inputEl) return;
+                inputEl.addEventListener('change', function(e) {
+                    if(!e.target.files.length) return;
+                    Array.from(e.target.files).forEach(file => {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const b64 = ev.target.result; const obj = { mimeType: b64.split(';')[0].split(':')[1], data: b64.split(',')[1], full: b64 };
+                            if(isMulti) { imageAssets[assetKey].push(obj); renderThumbnails(assetKey, containerId); } 
+                            else { 
+                                imageAssets[assetKey] = obj; 
+                                const cEl = document.getElementById(containerId); if(cEl) cEl.classList.add('hidden'); 
+                                const pEl = document.getElementById(previewId); if(pEl) { pEl.src = b64; pEl.classList.remove('hidden'); }
+                                const bEl = document.getElementById(btnId); if(bEl) bEl.style.display = 'flex'; 
+                            }
+                        }; reader.readAsDataURL(file);
+                    }); this.value = ''; 
+                });
+            };
+
+            const handleEditorUpload = (inputId) => {
+                const inputEl = document.getElementById(inputId); if(!inputEl) return;
+                inputEl.addEventListener('change', function(e) {
+                    if(!e.target.files.length) return;
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    reader.onload = (ev) => { window.sendToEditor(ev.target.result); };
+                    reader.readAsDataURL(file);
+                    this.value = ''; 
+                });
+            };
+
+            handleUpload('img_logo', 'preview_logo', 'preview_logo_container', 'logo', 'btn_clear_logo', false);
+            handleUpload('img_logo_detail', 'preview_logo_detail', 'preview_logo_detail_container', 'logo_detail', 'btn_clear_logo_detail', false);
+            handleUpload('img_product_multi', null, 'thumb_container_products', 'products', null, true);
+            handleUpload('img_ref_multi', null, 'thumb_container_refs', 'refs', null, true);
+            handleUpload('img_details_multi', null, 'thumb_container_details', 'details', null, true);
+            handleUpload('img_custom_overlays', null, 'thumb_container_overlays', 'overlays', null, true);
+            
+            handleEditorUpload('editor_main_upload');
+            handleEditorUpload('sidebar_editor_upload');
+
+            // NEW: ADVANCED PROMPT ENGINEERING (FIXED CLUTTER & REF LOCK)
+            const buildPrompt = (variationIndex, autoVar) => {
+                const isAutoData = chk('auto_product_data');
+                const copyTone = val('p_tone'); 
+                const lang = "Indonesian"; 
+                
+                const textDensity = val('p_text_density');
+                const textLayout = val('p_text_layout');
+                
+                const vibes = getSelectedMixLocal('vibe_multi_select'); 
+                const bgs = getSelectedMixLocal('bg_multi_select');
+                const renderEngines = getSelectedMixLocal('render_multi_select'); 
+                const visualFx = getSelectedMixLocal('fx_multi_select');
+                const colorGrading = val('p_color_grading');
+                const camAngle = val('p_cam_angle');
+                
+                let prompt = currentMode === 'hero' ? `Create an ultra-high-end commercial e-commerce advertising banner masterpiece focusing on Homeliving / Kitchenware.\n` : `Create a premium product detail carousel slide for a kitchenware product.\n`;
+                
+                // LANGUAGE INSTRUCTION
+                prompt += `CRITICAL INSTRUCTION - LANGUAGE & TONE: All generated text on the image MUST be in ${lang.toUpperCase()}. The copywriting tone is "${copyTone}". `;
+                
+                if (copyTone.includes('Gaul') || copyTone.includes('Influencer')) { prompt += `Use trendy, casual everyday Indonesian slang. Use phrases exactly like: "Buruan Sikat!", "Cus Beli", "Mantul abis". DO NOT use stiff formal Indonesian.\n`; } 
+                else if (copyTone.includes('Emak-emak')) { prompt += `Make it sound super excited, persuasive, and deal-focused (e.g., "Wow Bunda!", "Diskon gede-gedean!", "Awet banget buat masak tiap hari!").\n`; } 
+                else if (copyTone.includes('Hard Selling')) { prompt += `Make it aggressive and urgent (e.g., "Sikat Sekarang!", "Promo Terbatas!").\n`; } 
+                else if (copyTone.includes('Dapur Cerdas')) { prompt += `Focus on practical utility, making kitchen chores/cooking easier.\n`; }
+                else if (copyTone.includes('Chef Profesional')) { prompt += `Focus on high-quality materials, durability, and professional-grade performance.\n`; }
+                else if (copyTone.includes('Estetika Homeliving')) { prompt += `Focus on the beautiful design, how it upgrades the kitchen's look.\n`; }
+                else { prompt += `Use professional, elegant, and standard Indonesian focusing on product quality.\n`; }
+
+                prompt += `MARKETING STRATEGY: Target Audience '${val('m_audience')}'. Overall Visual Mood: '${val('m_mood')}'.\n`;
+
+                if(renderEngines.length > 0) prompt += `RENDER QUALITY: ${renderEngines.join(', ')}. Ensure metallic surfaces have realistic reflections and textures.\n`;
+                if(visualFx.length > 0) prompt += `INTERACTIVE FX TO ADD: ${visualFx.join(', ')}.\n`;
+                if(colorGrading) prompt += `COLOR GRADING POST-PROCESSING: ${colorGrading}.\n`;
+                if(val('p_camera')) prompt += `Camera Lens: ${val('p_camera')}.\n`;
+                if(camAngle) prompt += `Camera Angle/Perspective: ${camAngle}.\n`;
+                if(val('p_lighting')) prompt += `Lighting: ${val('p_lighting')}.\n`;
+                
+                if(vibes.length > 0) prompt += `Theme mix: ${vibes.join(' combined with ')}.\n`;
+                if(bgs.length > 0) prompt += `Background environment instructions (Kitchen/Home focused): ${bgs.join(' combined with ')}.\n`;
+
+                prompt += `Colors: Dominant ${val('p_cmain')}, Accent ${val('p_cacc')}.\n`;
+
+                if(currentMode === 'hero') {
+                    if(imageAssets.products.length > 0) prompt += `Use attached image(s) as the EXACT PRODUCT shape (Pan, Sink, Dispenser, etc). Do not distort the product shape.\n`;
+                    if(imageAssets.logo) prompt += `Overlay attached logo exactly.\n`;
+                    
+                    // CLONING STYLE TRANSFER (FIXED DARI V8)
+                    if(imageAssets.refs.length > 0) {
+                        if(chk('ctrl_exact_layout')) {
+                            prompt += `[GRAPHIC DESIGN REFERENCE LOCK]: The last attached image is a STYLE AND LAYOUT REFERENCE. You MUST completely steal its graphic design layout, text placement structure, font style, and overall aesthetic mood. BUT, REPLACE the product in the reference with the actual product image provided. Do not copy the product inside the reference, only the design layout!\n`;
+                        } else {
+                            prompt += `Adapt the reference vibe creatively, ensuring the background looks like a realistic, premium kitchen or homeliving environment. Do not use plain black background.\n`;
+                        }
+                    } else {
+                        prompt += `Ensure the background looks like a realistic, premium kitchen or homeliving environment. Do not use a plain black studio background.\n`;
+                    }
+                    
+                    // FIXED: TEXT DENSITY & LAYOUT CONTROLS
+                    prompt += `TYPOGRAPHY AESTHETIC & LAYOUT: Follow the style "${val('p_font')}". Ensure perfect alignment. Do not clutter the image. Follow the text placement strategy: "${textLayout}". `;
+                    
+                    if(textDensity === 'Minimalist') {
+                        prompt += `CRITICAL: You are in ULTRA MINIMALIST mode. Only write the Brand Name and the main Headline. DO NOT add any extra text, badges, prices, or bullets. Let the product image breathe. Use lots of empty whitespace.\n`;
+                    } else {
+                        if(isAutoData) prompt += `SMART AUTO-DETECT COPYWRITING: Generate an amazing Headline and Subheadline highlighting the product's function.\n`;
+                        else prompt += `Headline: "${val('p_name')}". Brand: "${val('p_brand')}". Modify the subheadline to fit the tone.\n`;
+                        
+                        prompt += `ORGANIZE BADGES: If multiple badges or icons are requested, group them neatly together at the bottom of the image so it doesn't look cluttered.\n`;
+
+                        if(chk('ctrl_cta')) prompt += `Add a CTA button.\n`;
+                        
+                        if(textDensity === 'Informative' || textDensity === 'Standard') {
+                            if(chk('ctrl_price') && textDensity === 'Informative') prompt += `Add a stylish price tag.\n`;
+                            if(chk('ctrl_bullets') && textDensity === 'Informative') prompt += `Add 3 short feature bullet points written in the tone.\n`;
+                            if(chk('ctrl_warranty')) prompt += `Add warranty or quality badge.\n`;
+                            if(chk('p_ready')) prompt += `Add 'Ready Stock' graphical badge.\n`;
+                            if(chk('p_official')) prompt += `Add 'Official Store' graphical badge.\n`;
+                            if(chk('ctrl_freeshipping')) prompt += `Add 'Gratis Ongkir' badge.\n`;
+                            if(chk('ctrl_rating')) prompt += `Add 5-Star Rating graphics.\n`;
+                            if(chk('ctrl_original')) prompt += `Add '100% Original' badge.\n`;
+                            if(chk('ctrl_variants')) prompt += `Add subtle text showing variants/sizes: "${val('p_var')}".\n`;
+                        }
+                    }
+                    
+                    if(imageAssets.overlays.length > 0) prompt += `There are custom overlay badges/icons provided in the attachments. Please composite them elegantly onto the design.\n`;
+
+                } else {
+                    prompt += `First image is LOGO. Second is PRODUCT DETAIL (e.g., a close-up of a pan's handle or a sink's material). Generate a punchy headline in the "${copyTone}" tone relevant to the specific detail shown explaining its benefit to the user. Layout: ${val('d_focus')}.\n`;
+                }
+
+                if(autoVar) {
+                    const comps = ["Centered dynamic angle.", "Diagonal dynamic composition.", "Slight off-center elegant layout.", "Cinematic wide hero framing."];
+                    prompt += `Composition Variation: ${comps[variationIndex % comps.length]}\n`;
+                }
+                
+                prompt += `NEGATIVE PROMPT: cluttered text, messy layout, overlapping text, bad typography, too much text, text covering product, deformed product, unreadable text, bad grammar, blurry, plain black background, generic empty studio, distorted logo.`;
+                return prompt;
+            };
+
+            if(generateBtn) {
+                generateBtn.addEventListener('click', async () => {
+                    const qty = parseInt(val('p_qty') || "4");
+                    const isAuto = chk('p_autovariation');
+                    const aspectRatio = val('p_ratio') || "1:1";
+                    
+                    if (currentMode === 'hero' && imageAssets.products.length === 0) return alert("Wajib upload minimal 1 Foto Produk Alat Dapur/Homeliving!");
+                    if (currentMode === 'detail' && imageAssets.details.length === 0) return alert("Wajib upload minimal 1 Foto Detail!");
+
+                    const errEl = document.getElementById('errorMessage'); if(errEl) errEl.classList.add('hidden');
+                    const initEl = document.getElementById('initialState'); if(initEl) initEl.classList.add('hidden');
+                    
+                    if(galleryGrid) {
+                        galleryGrid.classList.remove('hidden');
+                        galleryGrid.innerHTML = '';
+                        for(let i = 0; i < qty; i++) {
+                            galleryGrid.innerHTML += `
+                                <div id="card_${i}" class="gallery-card flex flex-col items-center justify-center p-6 bg-panel border border-border fade-in h-[300px]">
+                                    <div class="relative w-16 h-16 mb-4">
+                                        <div class="absolute inset-0 border-4 border-surface rounded-full"></div>
+                                        <div class="absolute inset-0 border-4 border-t-accent rounded-full animate-spin"></div>
+                                    </div>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-textmuted status-text">Processing AI...</span>
+                                </div>
+                            `;
+                        }
+                        document.getElementById('mainCanvasScroll')?.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+
+                    generatedImages = [];
+                    generateBtn.disabled = true;
+                    generateBtn.innerHTML = `<div class="btn-loader"></div><span class="text-sm">Engine Sedang Memproses...</span>`;
+                    
+                    for(let i = 0; i < qty; i++) {
+                        const cardId = `card_${i}`;
+                        const statEl = document.getElementById('galleryStatus');
+                        if(statEl) statEl.innerText = `Merender ${i+1} dari ${qty} Mahakarya...`;
+                        
+                        try {
+                            let contentsParts = [{ text: buildPrompt(i, isAuto) }];
+                            if (currentMode === 'hero') {
+                                imageAssets.products.forEach(p => contentsParts.push({ inlineData: { mimeType: p.mimeType, data: p.data } }));
+                                if (imageAssets.logo) contentsParts.push({ inlineData: { mimeType: imageAssets.logo.mimeType, data: imageAssets.logo.data } });
+                                imageAssets.refs.forEach(r => contentsParts.push({ inlineData: { mimeType: r.mimeType, data: r.data } }));
+                                imageAssets.overlays.forEach(o => contentsParts.push({ inlineData: { mimeType: o.mimeType, data: o.data } }));
+                            } else {
+                                if (imageAssets.logo_detail) contentsParts.push({ inlineData: { mimeType: imageAssets.logo_detail.mimeType, data: imageAssets.logo_detail.data } });
+                                const det = imageAssets.details[i % imageAssets.details.length];
+                                contentsParts.push({ inlineData: { mimeType: det.mimeType, data: det.data } });
+                            }
+                            
+                            const imgUrl = await window.callGeminiWithRetry({ contents: [{ role: 'user', parts: contentsParts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: aspectRatio } } });
+                            generatedImages.push(imgUrl);
+                            
+                            const cEl = document.getElementById(cardId);
+                            if(cEl) {
+                                cEl.outerHTML = `
+                                    <div class="gallery-card fade-in" onclick="openLightbox('${imgUrl}')">
+                                        <img src="${imgUrl}">
+                                        <div class="gallery-overlay flex-col justify-end gap-2">
+                                            <div class="w-full flex justify-between items-end">
+                                                <span class="text-white text-[10px] font-extrabold bg-accent/80 backdrop-blur px-3 py-1.5 rounded-lg shadow uppercase">Var ${i+1}</span>
+                                                <div class="flex gap-2">
+                                                    <button onclick="event.stopPropagation(); sendToEditor('${imgUrl}')" class="bg-surface text-textmain px-3.5 py-1.5 rounded-lg text-[10px] font-bold shadow hover:border-accent border border-border flex items-center gap-1.5 transition-colors"><svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg> Edit Magic</button>
+                                                    <button onclick="event.stopPropagation(); downloadImg('${imgUrl}', 'Ad_${i+1}')" class="bg-black/60 text-white p-2 rounded-lg hover:bg-black transition-colors backdrop-blur"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        } catch (error) {
+                            const cEl = document.getElementById(cardId);
+                            if(cEl) {
+                                cEl.outerHTML = `<div class="gallery-card flex flex-col items-center justify-center p-4 bg-red-500/10 text-red-500 border border-red-500/30 text-center h-[300px]"><span class="text-xs font-bold mb-1 uppercase">GAGAL RENDER</span><span class="text-[9px] font-medium leading-relaxed px-4">${error.message}</span></div>`;
+                            }
+                        }
+                    }
+
+                    generateBtn.disabled = false; generateBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> <span class="text-sm">Render Ulang (${qty})</span>`;
+                    if(document.getElementById('galleryStatus')) document.getElementById('galleryStatus').innerText = `Selesai merender ${generatedImages.length} desain kualitas HD.`;
+                    if(generatedImages.length > 0 && document.getElementById('downloadAllBtn')) document.getElementById('downloadAllBtn').classList.remove('hidden');
+                });
+            }
+
+            const dBtn = document.getElementById('downloadAllBtn');
+            if(dBtn) dBtn.addEventListener('click', () => generatedImages.forEach((img, idx) => setTimeout(() => window.downloadImg(img, `Batch_${idx+1}`), idx * 600)));
+            
+            window.openLightbox = (imgSrc) => {
+                const lbImg = document.getElementById('lightboxImg'); if(lbImg) lbImg.src = imgSrc;
+                const lb = document.getElementById('lightbox'); if(lb) { lb.classList.remove('hidden'); lb.classList.add('flex'); }
+                const lbD = document.getElementById('lbDownloadBtn'); if(lbD) lbD.onclick = () => window.downloadImg(imgSrc, 'HD_Selected');
+            };
+            const cLb = document.getElementById('closeLightbox');
+            if(cLb) cLb.addEventListener('click', () => {
+                const lb = document.getElementById('lightbox'); if(lb) { lb.classList.add('hidden'); lb.classList.remove('flex'); }
+            });
+        });
+    </script>
+</body>
+</html>
